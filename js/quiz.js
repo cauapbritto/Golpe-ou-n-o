@@ -31,6 +31,13 @@
       notes: ["Susto com um valor alto.", "Banco nenhum pede transferência para conta de segurança.", "Código recebido por SMS nunca deve ser passado a ninguém."]
     },
     {
+      kind: "msg",
+      channel: "WhatsApp, \"escritório do seu advogado\"",
+      parts: [["Boa tarde, sra. Maria! Aqui é do escritório do dr. Paulo. ", 0], ["Seu processo nº 1004587-22.2024.8.11.0041", 1], [" teve decisão favorável e ", 0], ["a senhora tem R$ 18.400 para receber", 2], [". Para liberar o valor ", 0], ["ainda hoje", 3], [", é só pagar a ", 0], ["taxa de custas de R$ 1.250 por Pix", 4], [" neste número.", 0]],
+      answer: "golpe",
+      notes: ["Usa dados reais do processo, que estão em sites públicos ou vazaram, para parecer verdade.", "Promete um valor alto para você baixar a guarda.", "Pressa para pagar hoje.", "Cobra uma taxa por Pix antes de liberar o dinheiro. Confirme com o seu advogado pelo telefone que você já conhecia."]
+    },
+    {
       kind: "app",
       channel: "Notificação no aplicativo oficial do banco",
       parts: [["Sua fatura de outubro está disponível. Confira os detalhes na área de cartões do aplicativo.", 0]],
@@ -82,7 +89,8 @@
     finalScore: byId("quiz-final-score"),
     finalMsg: byId("quiz-final-msg"),
     dots: byId("quiz-dots"),
-    restart: byId("quiz-restart")
+    restart: byId("quiz-restart"),
+    stamp: byId("quiz-stamp")
   };
 
   if (!el.main) return;
@@ -163,6 +171,16 @@
 
     setVisible(el.main, !state.done);
     setVisible(el.done, state.done);
+
+    // Carimbo sobre o celular: mostra a resposta certa depois que a pessoa responde.
+    if (el.stamp) {
+      var showStamp = answered && !state.done;
+      setVisible(el.stamp, showStamp);
+      if (showStamp) {
+        el.stamp.textContent = isGolpe ? "GOLPE" : "SEGURO";
+        el.stamp.className = "stamp " + (isGolpe ? "stamp-golpe" : "stamp-seguro");
+      }
+    }
 
     if (state.done) {
       el.finalScore.textContent = state.score + " de " + TOTAL;
