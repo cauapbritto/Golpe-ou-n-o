@@ -48,6 +48,7 @@
 
   var TOTAL = QUESTIONS.length;
   var TYPING_MS = 800;
+  var TYPING_FIRST_MS = 1800; // a primeira mensagem espera o celular aparecer na tela
 
   function icon(id, size, extraClass) {
     return '<svg width="' + size + '" height="' + size + '"' + (extraClass ? ' class="' + extraClass + '"' : "") +
@@ -81,6 +82,7 @@
     iconApp: byId("quiz-icon-app"),
     channel: byId("quiz-channel"),
     typing: byId("quiz-typing"),
+    typingLabel: byId("quiz-typing-label"),
     bubble: byId("quiz-bubble"),
     text: byId("quiz-text"),
     btnGolpe: byId("quiz-golpe"),
@@ -199,9 +201,13 @@
     setVisible(el.iconMsg, question.kind === "msg");
     setVisible(el.iconApp, question.kind === "app");
     el.channel.textContent = question.channel;
+    // enquanto a mensagem chega, a bolha de espera diz o que está acontecendo, como no WhatsApp
+    if (el.typingLabel) el.typingLabel.textContent = question.kind === "call" ? "chamando…" : (question.kind === "app" ? "chegando…" : "digitando…");
 
+    // Enquanto "digita", a bolha fica no lugar, só invisível, para a página não pular quando a mensagem chega.
     setVisible(el.typing, state.typing);
-    setVisible(el.bubble, !state.typing);
+    el.bubble.classList.toggle("is-waiting", state.typing);
+    el.bubble.classList.toggle("bubble-in", !state.typing);
 
     var textKey = state.idx + ":" + (answered ? 1 : 0);
     if (textKey !== lastTextKey) {
@@ -246,8 +252,22 @@
     });
   }
 
-  function goTo(idx, extra, moveFocus) {
+  // No computador, o celular desenhado tem tela de tamanho fixo (css): depois da resposta,
+  // a tela rola por dentro até a explicação aparecer inteira; no celular de verdade não há o que rolar.
+  var tela = document.querySelector("#teste .quiz-body");
+  function mostrarExplicacao() {
+    if (!tela || tela.scrollHeight <= tela.clientHeight + 1) return;
+    window.requestAnimationFrame(function () {
+      var falta = el.feedback.getBoundingClientRect().bottom - tela.getBoundingClientRect().bottom + 20;
+      if (falta <= 0) return;
+      var y = tela.scrollTop + falta;
+      try { tela.scrollTo({ top: y, behavior: reduced ? "auto" : "smooth" }); } catch (e) { tela.scrollTop = y; }
+    });
+  }
+
+  function goTo(idx, extra, moveFocus, typingMs) {
     if (timer) clearTimeout(timer);
+    if (tela) tela.scrollTop = 0;
     var typing = !reduced;
     var patch = { idx: idx, picked: null, typing: typing };
     if (extra) {
@@ -261,7 +281,7 @@
         timer = null;
         setState({ typing: false });
         if (moveFocus) focusSoon(el.btnGolpe);
-      }, TYPING_MS);
+      }, typingMs || TYPING_MS);
     } else if (moveFocus) {
       focusSoon(el.btnGolpe);
     }
@@ -275,6 +295,7 @@
       score: state.score + (right ? 1 : 0),
       results: state.results.concat([right])
     });
+    mostrarExplicacao();
     focusSoon(byId("quiz-next"));
   }
 
@@ -302,6 +323,8 @@
   });
 
   render();
+  // A primeira mensagem também chega com "digitando…".
+  if (!reduced) goTo(0, null, false, TYPING_FIRST_MS);
 
   /* Compartilhar a página ------------------------------------------------ */
 

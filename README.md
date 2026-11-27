@@ -15,7 +15,6 @@ Desenvolvido para a comunidade.
 - Passo a passo para quem caiu em um golpe, incluindo o botão de contestação do Pix
 - LGPD na prática: direitos do titular e como fazer o pedido, inclusive na ANPD
 - Direitos do cidadão diante de fraudes digitais
-- Quem fez: os nomes do grupo e a faculdade
 - Fontes de todas as informações (revisadas em novembro de 2026)
 
 ## Acessibilidade
@@ -36,10 +35,17 @@ HTML, CSS e JavaScript, sem frameworks e sem etapa de build. As fontes são carr
 index.html             página principal
 css/style.css          estilos, componentes e animações
 js/quiz.js             lógica do teste interativo e do botão de compartilhar
-js/encaixe.js          encaixe suave entre as seções ao rolar
+js/capas.js            seções que se cobrem escurecendo, rodapé por baixo e fitas que inclinam
+js/encaixe.js          encaixe suave entre as seções ao rolar (nas trocas, só quem rola mexe)
+js/numeros.js          contador ao vivo e plaquinhas de aeroporto da seção de números
+js/fita.js             fitas de alerta: param no toque e levam à parte do site de cada frase
+js/aparecer.js         títulos que sobem atrás do fio, carimbo nos prints e notificações chegando
+js/cartoes.js          cartões dos golpes comuns que viram (mensagem na frente, explicação atrás)
+js/detector.js         detector de golpe em "Desconfie quando"
 img/favicon.svg        ícone do site
 img/og-image.png       imagem de prévia ao compartilhar o link (1200x630)
-img/fasipe.png         logo da FASIPE Cuiabá (rodapé e Quem fez)
+img/fasipe.png         logo da FASIPE Cuiabá (rodapé)
+img/pexels-*.jpg       fotos ilustrativas da Pexels (licença livre)
 ```
 
 ## Como executar
